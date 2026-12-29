@@ -18,6 +18,7 @@ export default function MyBookingsView() {
       setBookings(data);
     } catch (err) {
       setError(err.message);
+      setConfirmTarget(null);
     } finally {
       setLoading(false);
     }
@@ -48,6 +49,7 @@ export default function MyBookingsView() {
       setConfirmTarget(null);
     } catch (err) {
       setError(err.message);
+      setConfirmTarget(null);
     } finally {
       setCancelling(false);
     }
