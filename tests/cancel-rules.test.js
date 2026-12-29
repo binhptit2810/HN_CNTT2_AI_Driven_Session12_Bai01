@@ -51,7 +51,7 @@ test('từ chối hủy lịch đã bắt đầu (quá giờ bắt đầu)', asy
 });
 
 test('từ chối hủy lịch đúng tại thời điểm bắt đầu', async () => {
-  assert.equal((await app.book({date: '2026-12-14', startTime: '08:30', endTime: '09:00', title: 'Đúng giờ bắt đầu'})).status, 201);
+  assert.equal((await app.book({roomId: 2, date: '2026-12-14', startTime: '08:30', endTime: '09:00', title: 'Đúng giờ bắt đầu'})).status, 201);
   const target = (await app.listBookings()).find((item) => item.title === 'Đúng giờ bắt đầu');
 
   const response = await app.api(`/api/bookings/${target.id}/cancel`, 'PATCH', {scope: 'single'});
