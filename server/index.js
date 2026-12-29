@@ -31,6 +31,20 @@ const send = (response, status, body) => {
   response.end(JSON.stringify(body));
 };
 
+const getCurrentTime = () => {
+  if (process.env.APP_NOW) {
+    const parsed = new Date(process.env.APP_NOW);
+    if (!Number.isNaN(parsed.getTime())) return parsed;
+  }
+  return new Date();
+};
+
+const hasBookingStarted = (booking, now = getCurrentTime()) => {
+  const startAt = new Date(`${booking.date}T${booking.startTime}:00`);
+  if (Number.isNaN(startAt.getTime())) return false;
+  return now.getTime() >= startAt.getTime();
+};
+
 const sendStatic = (response, filePath, headOnly) => {
   const ext = extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
@@ -197,6 +211,9 @@ createServer(async (request, response) => {
     if (!existing) return send(response, 404, {error: 'Không tìm thấy lịch đặt'});
     if (existing.status === 'cancelled') {
       return send(response, 409, {error: 'Lịch này đã được hủy trước đó'});
+    }
+    if (hasBookingStarted(existing)) {
+      return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu'});
     }
 
     let cancelledIds = [];
